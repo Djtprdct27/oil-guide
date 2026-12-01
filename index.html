@@ -7,6 +7,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-H6K7447FLT"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-H6K7447FLT');
+  </script>
+
   <style>
     :root {
       --bg-main: #f6f9f4;
@@ -385,7 +395,7 @@
       <a href="#" class="brand">دليل إنشاء مشروع استخلاص الزيوت</a>
       <div class="nav-actions">
         <a href="#gallery" class="btn btn-outline">تصفح الصور</a>
-        <a href="#" class="btn btn-wa wa-order-link">اطلب الآن عبر واتساب</a>
+        <a href="#" class="btn btn-wa wa-order-link" data-track-label="header_order_btn">اطلب الآن عبر واتساب</a>
       </div>
     </div>
   </header>
@@ -407,7 +417,7 @@
           </div>
 
           <div class="hero-btns">
-            <a href="#" class="btn btn-wa wa-order-link">اطلب الدليل الآن (2500 دج / 10$)</a>
+            <a href="#" class="btn btn-wa wa-order-link" data-track-label="hero_order_btn">اطلب الدليل الآن (2500 دج / 10$)</a>
             <a href="#gallery" class="btn btn-outline">انقر على الصور لتكبيرها</a>
           </div>
         </div>
@@ -453,7 +463,7 @@
             سنتواصل معك مباشرة عبر واتساب لتأكيد طريقة الدفع المناسبة لك وإرسال الملفات.
           </div>
 
-          <a href="#" class="btn btn-wa wa-order-link" style="padding: 15px 30px; font-size: 1.08rem;">
+          <a href="#" class="btn btn-wa wa-order-link" data-track-label="bottom_order_btn" style="padding: 15px 30px; font-size: 1.08rem;">
             إرسال طلب عبر واتساب الآن
           </a>
         </div>
@@ -481,6 +491,12 @@
       orderMessage: "السلام عليكم ورحمة الله وبركاته:\nأريد طلب دليل إنشاء مشروع استخلاص الزيوت مع دليل التسعير"
     };
 
+    function trackEvent(eventName, params = {}) {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", eventName, params);
+      }
+    }
+
     document.getElementById("year").textContent = new Date().getFullYear();
 
     const waLink = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(CONFIG.orderMessage)}`;
@@ -488,6 +504,13 @@
       btn.setAttribute("href", waLink);
       btn.setAttribute("target", "_blank");
       btn.setAttribute("rel", "noopener noreferrer");
+
+      btn.addEventListener("click", () => {
+        trackEvent("whatsapp_order_click", {
+          button_location: btn.getAttribute("data-track-label") || "whatsapp_button",
+          price: "2500_DZD_10_USD"
+        });
+      });
     });
 
     // تكبير الصور عند النقر عليها
@@ -502,6 +525,10 @@
         lightboxImg.src = src;
         lightbox.classList.add("active");
         lightbox.setAttribute("aria-hidden", "false");
+
+        trackEvent("image_zoom_click", {
+          image_name: src
+        });
       });
     });
 
